@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Acesso por Codigo</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 2px 16px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+        h1 { font-size: 1.5rem; color: #1a1a2e; margin-bottom: 8px; }
+        p { color: #666; font-size: 0.95rem; margin-bottom: 24px; }
+        label { display: block; font-size: 0.85rem; color: #444; margin-bottom: 6px; }
+        input[type="email"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 16px;
+            outline: none;
+            transition: border 0.2s;
+        }
+        input[type="email"]:focus { border-color: #4f46e5; }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover { background: #4338ca; }
+        .erro { color: #e53e3e; font-size: 0.875rem; margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Entrar</h1>
+        <p>Insira seu e-mail para receber o codigo de acesso.</p>
+
+        <script>
+            const params = new URLSearchParams(window.location.search);
+            const erro = params.get('erro');
+            if (erro) document.write(`<p class="erro">${erro}</p>`);
+        </script>
+
+        <form action="/send-code" method="POST">
+            <label for="email">E-mail</label>
+            <input type="email" id="email" name="email" placeholder="seu@email.com" required>
+            <button type="submit">Enviar codigo</button>
+        </form>
+    </div>
+</body>
+</html>

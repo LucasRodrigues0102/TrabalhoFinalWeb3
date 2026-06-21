@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Perfil</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 2px 16px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+        h1 { font-size: 1.5rem; color: #1a1a2e; margin-bottom: 8px; }
+        p { color: #666; font-size: 0.95rem; margin-bottom: 24px; }
+        label { display: block; font-size: 0.85rem; color: #444; margin-bottom: 6px; }
+        input[type="text"], select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 16px;
+            outline: none;
+            transition: border 0.2s;
+            background: white;
+        }
+        input[type="text"]:focus, select:focus { border-color: #4f46e5; }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover { background: #4338ca; }
+        button:disabled { background: #a5b4fc; cursor: not-allowed; }
+        .erro { color: #e53e3e; font-size: 0.875rem; margin-bottom: 12px; }
+        .loading { display: none; text-align: center; color: #666; font-size: 0.875rem; margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Complete seu perfil</h1>
+        <p>Informe seu nome e escolha o cargo para continuar.</p>
+
+        <div id="erro-container"></div>
+
+        <label for="name">Nome completo</label>
+        <input type="text" id="name" placeholder="Seu nome" required>
+
+        <label for="role">Cargo</label>
+        <select id="role">
+            <option value="ROLE_CUSTOMER">Cliente (Customer)</option>
+            <option value="ROLE_ADMIN">Administrador</option>
+        </select>
+
+        <button id="btn" onclick="salvar()">Salvar e continuar</button>
+        <p class="loading" id="loading">Salvando...</p>
+    </div>
+
+    <script>
+        // Verifica se tem token
+        const token = sessionStorage.getItem('token');
+        if (!token) window.location.href = '/';
+
+        async function salvar() {
+            const name = document.getElementById('name').value.trim();
+            const role = document.getElementById('role').value;
+            const erroDiv = document.getElementById('erro-container');
+            erroDiv.innerHTML = '';
+
+            if (!name) {
+                erroDiv.innerHTML = '<p class="erro">Informe seu nome.</p>';
+                return;
+            }
+
+            document.getElementById('btn').disabled = true;
+            document.getElementById('loading').style.display = 'block';
+
+            try {
+                const res = await fetch('/api/update-profile', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({ name, role })
+                });
+
+                if (res.ok) {
+                    window.location.href = '/dashboard';
+                } else {
+                    const txt = await res.text();
+                    erroDiv.innerHTML = `<p class="erro">Erro ao salvar perfil. Tente novamente.</p>`;
+                    document.getElementById('btn').disabled = false;
+                    document.getElementById('loading').style.display = 'none';
+                }
+            } catch (err) {
+                erroDiv.innerHTML = '<p class="erro">Erro de conexão. Verifique o servidor.</p>';
+                document.getElementById('btn').disabled = false;
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
